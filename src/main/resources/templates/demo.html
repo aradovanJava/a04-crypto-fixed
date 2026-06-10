@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="hr">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Kripto demo (ispravljeno)</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color:#1c1c1c; }
+        h1 { font-size:1.5rem; }
+        input { padding:10px; border:1px solid #ccc; border-radius:8px; width:60%; }
+        button { padding:10px 16px; border:0; border-radius:8px; background:#1d7a46; color:#fff; cursor:pointer; }
+        .card { border:1px solid #ddd; border-radius:12px; padding:18px; margin-top:16px; }
+        .card h3 { margin-top:0; }
+        code { background:#f0f0f0; padding:2px 6px; border-radius:4px; word-break:break-all; }
+        .good { color:#1d7a46; font-size:.9rem; }
+        dl { display:grid; grid-template-columns: 160px 1fr; gap:6px 14px; }
+        dt { font-weight:600; color:#666; }
+        dd { margin:0; }
+    </style>
+</head>
+<body>
+<h1>Kriptografski demo — <span style="color:#1d7a46">ispravljena verzija</span></h1>
+<form th:action="@{/}" method="get">
+    <input name="text" th:value="${text}" placeholder="Unesi tekst"/>
+    <button type="submit">Obradi</button>
+</form>
+
+<div class="card">
+    <h3>1. Hash lozinke (PBKDF2-HMAC-SHA-256, sa soli)</h3>
+    <dl>
+        <dt>Ulaz</dt><dd><code th:text="${text}">...</code></dd>
+        <dt>Hash (1. poziv)</dt><dd><code th:text="${passwordHash1}">...</code></dd>
+        <dt>Hash (2. poziv)</dt><dd><code th:text="${passwordHash2}">...</code></dd>
+        <dt>verify()</dt><dd><code th:text="${verifyOk}">true</code></dd>
+    </dl>
+    <p class="good">Isti ulaz → različit hash (slučajna sol), ali verify i dalje radi. Visok rad faktor (210k iteracija) usporava brute-force.</p>
+</div>
+
+<div class="card">
+    <h3>2. Enkripcija (AES-256 / GCM, slučajan IV, ključ iz okoline)</h3>
+    <dl>
+        <dt>Šifrat (IV+podaci)</dt><dd><code th:text="${encrypted}">...</code></dd>
+        <dt>Dešifrirano</dt><dd><code th:text="${decrypted}">...</code></dd>
+    </dl>
+    <p class="good">AES-GCM je autentificirana enkripcija (integritet + povjerljivost). Svaki šifrat ima slučajan IV; izmjena šifrata se otkrije.</p>
+</div>
+
+<div class="card">
+    <h3>3. Tokeni (SecureRandom, 256 bita)</h3>
+    <dl>
+        <dt>Token A</dt><dd><code th:text="${token1}">...</code></dd>
+        <dt>Token B</dt><dd><code th:text="${token2}">...</code></dd>
+    </dl>
+    <p class="good">CSPRNG bez ručnog sjemena → nepredvidljivi tokeni dovoljne duljine.</p>
+</div>
+
+<p style="margin-top:24px;color:#666;font-size:.85rem">
+    Pokreni više puta: hash i token se mijenjaju svaki put; šifrat se mijenja zbog slučajnog IV-a.
+</p>
+</body>
+</html>
